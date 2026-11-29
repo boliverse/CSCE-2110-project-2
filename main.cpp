@@ -1,12 +1,11 @@
 // main.cpp
 // Purpose: Program entry point. Loads the data files, then runs the
-//          repeating Milestone 1 menu.
+//          repeating menu.
 // Author: Bobby Oliver
 //
-// NOTE: Right now the facility options (1 to 4) are built. The graph and
-// tree options (5 to 11) print a "not built yet" message until those
-// modules are merged in. loadBuildingNames() is a stand-in until the
-// CampusGraph module loads buildings.txt itself.
+// The facility check reads buildings.txt with its own loader, so that file
+// is read twice at startup: once here for the facility building list and
+// once by CampusGraph for the graph itself.
 
 #include <iostream>
 #include <fstream>
@@ -18,9 +17,9 @@
 #include "CampusGraph.h"
 using namespace std;
 
-// Stand-in loader: reads buildings.txt into a list of names so facilities
-// can be checked against them. Rejects blank names and duplicates
-// (ignoring case) and prints warnings and a load summary.
+// Loads buildings.txt into a list of names so facilities can be checked
+// against them. Rejects names containing '|' and duplicates (ignoring case),
+// and prints warnings and one load summary.
 void loadBuildingNames(const string& dataDir, vector<string>& names) {
     const string fileName = "buildings.txt";
     int accepted = 0;
@@ -71,7 +70,8 @@ void loadBuildingNames(const string& dataDir, vector<string>& names) {
          << rejected << " rejected" << endl;
 }
 
-// Prints the Milestone 1 menu (numbers from Section 6.9, Exit is 0).
+// Prints the menu. Options 1 to 11 keep the module numbering and the
+// facility category report uses its Final menu number, 16. Exit is 0.
 void printMenu() {
     cout << endl;
     cout << "===== Smart Campus Menu =====" << endl;
@@ -86,6 +86,7 @@ void printMenu() {
     cout << "9. Search department" << endl;
     cout << "10. Display department hierarchy" << endl;
     cout << "11. Run preorder traversal" << endl;
+    cout << "16. Facility category report" << endl;
     cout << "0. Exit" << endl;
     cout << "Enter choice: ";
 }
@@ -120,16 +121,17 @@ int main(int argc, char* argv[]) {
         dataDir = argv[1];
     }
 
-    // load the files in the required order
+    // load in the required order: buildings, connections, facilities,
+    // departments (buildings.txt is read once more for the facility check)
     vector<string> buildingNames;
     loadBuildingNames(dataDir, buildingNames);
-
-    FacilityDatabase facilityDb;
-    facilityDb.loadFromFile(dataDir, "facilities.txt", buildingNames);
 
     CampusGraph campusGraph;
     campusGraph.loadBuildings(joinPath(dataDir, "buildings.txt"));
     campusGraph.loadConnections(joinPath(dataDir, "connections.txt"));
+
+    FacilityDatabase facilityDb;
+    facilityDb.loadFromFile(dataDir, "facilities.txt", buildingNames);
 
     DepartmentTree departmentTree;
     departmentTree.loadFromFile(dataDir, "departments.txt");
@@ -170,11 +172,11 @@ int main(int argc, char* argv[]) {
             string parentName;
             cout << "Enter department name: ";
             getline(cin, name);
-            if(departmentTree.isEmpty()) 
+            if(departmentTree.isEmpty())
             {
                 departmentTree.addDepartment(name, "");
-            } 
-            else 
+            }
+            else
             {
                 cout << "Enter parent department name: ";
                 getline(cin, parentName);
@@ -189,6 +191,8 @@ int main(int argc, char* argv[]) {
             departmentTree.displayHierarchy();
         } else if (choice == 11) {
             departmentTree.preorderTraversal();
+        } else if (choice == 16) {
+            facilityDb.categoryReport();
         } else if (choice == 0) {
             cout << "Goodbye." << endl;
         } else {

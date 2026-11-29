@@ -188,6 +188,54 @@ void FacilityDatabase::searchByCategory(const std::string& typedCategory) const 
     }
 }
 
+// Groups the accepted facilities by category (ignoring capitalization and
+// keeping the spelling of the first accepted record), then prints each
+// category with its count and its percentage of all accepted facilities,
+// followed by the total. An empty database reports zero without dividing.
+void FacilityDatabase::categoryReport() const {
+    cout << "Facility Category Report" << endl;
+
+    if (facilities.empty()) {
+        cout << "No facilities are loaded." << endl;
+        cout << "Total facilities: 0" << endl;
+        return;
+    }
+
+    // parallel lists: one category spelling and one count per group, in the
+    // order each category first appears in the facility file
+    vector<string> categories;
+    vector<int> counts;
+
+    for (size_t i = 0; i < facilities.size(); i++) {
+        size_t slot = categories.size();
+        for (size_t j = 0; j < categories.size(); j++) {
+            if (equalsIgnoreCase(categories[j], facilities[i].category)) {
+                slot = j;
+                break;
+            }
+        }
+
+        if (slot == categories.size()) {
+            categories.push_back(facilities[i].category);
+            counts.push_back(1);
+        } else {
+            counts[slot]++;
+        }
+    }
+
+    for (size_t i = 0; i < categories.size(); i++) {
+        ostringstream percent;
+        percent.setf(ios::fixed);
+        percent.precision(1);
+        percent << (100.0 * counts[i] / facilities.size());
+
+        cout << categories[i] << ": " << counts[i]
+             << " (" << percent.str() << "%)" << endl;
+    }
+
+    cout << "Total facilities: " << facilities.size() << endl;
+}
+
 int FacilityDatabase::getCount() const {
     return (int)facilities.size();
 }

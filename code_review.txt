@@ -1,0 +1,37 @@
+Code Review Note
+Reviewer: Bobby Oliver
+Module reviewed: DepartmentTree
+Files reviewed: DepartmentTree.h, DepartmentTree.cpp
+Module author: Bryce Harbison
+Date: November 29, 2026
+
+I reviewed the department tree module against Section 5.5 for loading and
+Section 6.6 for the menu operations. The structure is a real general tree,
+because each node keeps its name, a parent pointer and a vector of child
+pointers, so a department can have any number of children. The loader enforces
+a single root marked NONE, requires a parent to have been accepted on an
+earlier line, rejects duplicate names ignoring capitalization, and rejects a
+department that names itself as its parent. The destructor walks the tree and
+deletes every node, and copying is disabled with = delete, so two trees can
+never share the same nodes. The menu operations match the specification: the
+first department becomes the root without a parent prompt, a duplicate or an
+unknown parent leaves the tree unchanged, search prints the name, the parent,
+the direct child count and the depth, the hierarchy indents four spaces per
+level, and preorder lists a parent before its children.
+
+One defect. loadFromFile opens joinPath(dataDir, fileName), but the open error
+and the load summary print only fileName. Running ./campus.exe
+testdata/collision prints "departments.txt: 0 accepted, 0 rejected" even
+though the project copy of departments.txt was never opened, which reads as if
+that file had been loaded. CampusGraph does the opposite and prints the path it
+tried, so the same situation is reported differently by the two modules. I
+reported this to Bryce and suggested printing the joined path in both lines. I
+did not change the module myself because it belongs to him.
+
+A smaller note is wording. The tree loader prints " - treating it as empty."
+while the graph loader prints ". Treating it as empty.". Matching the wording
+would make the startup log consistent, but it does not affect behaviour.
+
+I confirmed both observations with runs against a data directory that has no
+departments file and against testdata/collision, which also has none. Nothing
+else needed changing, and no other module depends on the text of those lines.

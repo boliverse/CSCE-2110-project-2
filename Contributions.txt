@@ -1,7 +1,0 @@
-Bobby - facility records, custom hash table, ID search, name and category
-search.
-
-shwet - campus graph, BFS reachability, shortest path, connectivity report.
-
-Bryce - department tree, department search, hierarchy display, preorder
-traversal.

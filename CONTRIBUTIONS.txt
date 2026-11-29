@@ -1,0 +1,24 @@
+Bobby
+Owned modules: facility records, custom hash table, ID search, name and
+category search, facility category report.
+Shared work: facility file loading and validation, menu and input handling,
+README, design document, test results, and the code review of the department
+tree module recorded in code_review.txt.
+Reflection: I built the facility half of the program, which covers the
+facility record, loading and validation for buildings.txt and facilities.txt,
+listing, the custom ID hash table with separate chaining, ID search, name and
+category search, and the category report. I reviewed Bryce's department tree
+module against the loading and menu rules and recorded the review in
+code_review.txt, where I found that its loader reports only the bare file name
+even when it was given another data directory. The bug I found and fixed in my
+own code was in the facility loader, where a rejected duplicate ID could still
+reach the collision counter and make the diagnostic disagree with the number
+of stored records, so I moved the duplicate check ahead of the counter and
+confirmed with the collision data set that a rejected duplicate leaves the
+count at two. I also checked the build command, the optional data-directory
+argument and the startup output against the documentation so the two match.
+
+shwet - campus graph, BFS reachability, shortest path, connectivity report.
+
+Bryce - department tree, department search, hierarchy display, preorder
+traversal.

@@ -3,7 +3,7 @@ Design Document
 
 Course: CSCE 2110, Project 2
 Author: Bobby Oliver
-Updated: November 9, 2026
+Updated: November 29, 2026
 
 
 1. Purpose and scope
@@ -14,8 +14,8 @@ department hierarchy from a menu. All four data files are read at startup:
 buildings.txt, connections.txt, facilities.txt and departments.txt.
 
 The facility work is my part of the project: loading with validation, listing,
-the four facility menu options, the custom hash table, and the searches by ID,
-by name and by category. The campus graph and the department tree were written
+the five facility menu options, the custom hash table, the searches by ID,
+by name and by category, and the facility category report. The campus graph and the department tree were written
 by my teammates and are now merged into the same program, so options 5 through
 11 carry out real work rather than printing a placeholder.
 
@@ -47,7 +47,7 @@ helpers: trimming, case conversion, field splitting, the ID format check, path
 joining, and blank or comment detection.
 
 The menu numbers follow the project specification, with Exit as 0. The
-dispatch is a chain of comparisons on the chosen number, and any other number
+facility category report uses its Final menu number, 16. The dispatch is a chain of comparisons on the chosen number, and any other number
 prints one error line and shows the menu again.
 
 
@@ -255,7 +255,25 @@ always appears before its children. Both print "No departments are loaded."
 when the tree is empty.
 
 
-9. Complexity
+9. Facility category report
+
+The report walks the accepted facilities in file order and groups them by
+category, comparing names ignoring capitalization. The first accepted spelling
+of a category is the one printed, so a later record written as library still
+counts toward Library and never appears as a second category. Each line shows
+the spelling, the count, and that count as a percentage of all accepted
+facilities with one decimal place. The report ends with the total number of
+accepted facilities.
+
+The empty case is handled first. When nothing is loaded the report prints
+"No facilities are loaded." and "Total facilities: 0", and no percentage is
+computed, so the report cannot divide by zero. Percentages are rounded to one
+decimal place, so three categories of one record each print 33.3 percent and
+those printed values add to 99.9 rather than 100.0; the total count is always
+exact.
+
+
+10. Complexity
 
 Loading n facilities is linear in the number of records, with an extra
 quadratic cost from checking each facility building against the building list.
@@ -277,3 +295,8 @@ parent and the duplicate check both search by name, so it is quadratic in the
 number of departments. Adding a department, searching for one, printing the
 hierarchy and running the preorder traversal all scan at most the whole tree
 once, so they are linear in the departments.
+
+The category report scans the accepted facilities once per distinct category,
+so its cost is the number of facilities times the number of distinct
+categories. It handles an empty database before computing any percentage, so
+it can never divide by zero.

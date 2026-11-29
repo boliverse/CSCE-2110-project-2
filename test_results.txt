@@ -3,7 +3,7 @@ Test Results
 
 Course: CSCE 2110, Project 2
 Prepared by: Bobby Oliver
-Date: November 9, 2026
+Date: November 29, 2026
 
 I ran every test below myself on Windows, using g++ 14.2.0 through Git Bash
 and compiling to C++11. The build command was
@@ -15,7 +15,7 @@ menu repeats itself before every prompt, so I left the banner and the option
 lines out of the transcripts to keep them readable; the program still prints
 them in a real session.
 
-Thirty-six tests ran and all thirty-six passed.
+Forty tests ran and all forty passed.
 
 
 Test 1. Clean build.
@@ -30,18 +30,19 @@ Test 2. Loading the sample data.
 
 Started the program with no argument, which reads from the current directory,
 then chose 0 to exit.
-Expected: seven buildings, ten facilities, six connections and seven
-departments accepted, with a hash capacity of 11, ten entries and one
-collision.
+Expected: seven buildings, six connections, ten facilities and seven
+departments accepted in that order, with a hash capacity of 11, ten entries
+and one collision.
 Actual:
     buildings.txt: 7 accepted, 0 rejected
-    facilities.txt: 10 accepted, 0 rejected (hash capacity 11, entries 10, collisions 1)
     ./buildings.txt: 7 accepted, 0 rejected
     ./connections.txt: 6 accepted, 0 rejected
+    facilities.txt: 10 accepted, 0 rejected (hash capacity 11, entries 10, collisions 1)
     departments.txt: 7 accepted, 0 rejected
-Result: pass. The first line and the third line both come from buildings.txt,
-because the facility database checks its building names against that file and
-the graph then loads the same file for its own building list.
+Result: pass. The files load in the required order. The first two lines both
+come from buildings.txt, because the facility database checks its building
+names against that file and the graph then loads the same file for its own
+building list.
 
 
 Test 3. Listing every facility.
@@ -368,46 +369,54 @@ Result: pass.
 
 Test 32. Loading empty files.
 
-I made a temporary directory holding four empty files and pointed the program
-at it.
-Input: 1, 5, 8 with the name Physics, 10, 11, 0.
+I made a temporary directory holding four comment-only files and pointed the
+program at it.
+Input: 1, 5, 16, 8 with the name Physics, 10, 11, 0.
 Expected: nothing accepted and nothing rejected, empty-state messages instead
-of crashes, and a department added on an empty tree becoming the root.
+of crashes, an empty category report with total zero, and a department added
+on an empty tree becoming the root.
 Actual:
     buildings.txt: 0 accepted, 0 rejected
-    facilities.txt: 0 accepted, 0 rejected (hash capacity 11, entries 0, collisions 0)
     tmpdocs/empty/buildings.txt: 0 accepted, 0 rejected
     tmpdocs/empty/connections.txt: 0 accepted, 0 rejected
+    facilities.txt: 0 accepted, 0 rejected (hash capacity 11, entries 0, collisions 0)
     departments.txt: 0 accepted, 0 rejected
     No facilities are loaded.
     No buildings are available.
+    Facility Category Report
+    No facilities are loaded.
+    Total facilities: 0
     Root department added: Physics
     Physics
     Preorder traversal:
     Physics
-Result: pass.
+Result: pass. The report printed no percentages, so it did not divide by zero.
 
 
 Test 33. Pointing the program at a directory that does not exist.
 
-Input: option 1 against a missing directory, then option 5.
+Input: option 1 against a missing directory, then options 5 and 16.
 Expected: an error naming each file, every file treated as empty, and the
 program carrying on.
 Actual:
     Error: could not open buildings.txt - treating it as empty.
     buildings.txt: 0 accepted, 0 rejected
-    Error: could not open facilities.txt - treating it as empty.
-    facilities.txt: 0 accepted, 0 rejected (hash capacity 11, entries 0, collisions 0)
     Error: could not open nosuchdir/buildings.txt. Treating it as empty.
     nosuchdir/buildings.txt: 0 accepted, 0 rejected
     Error: could not open nosuchdir/connections.txt. Treating it as empty.
     nosuchdir/connections.txt: 0 accepted, 0 rejected
+    Error: could not open facilities.txt - treating it as empty.
+    facilities.txt: 0 accepted, 0 rejected (hash capacity 11, entries 0, collisions 0)
     Error: could not open departments.txt - treating it as empty.
     departments.txt: 0 accepted, 0 rejected
     No facilities are loaded.
     No buildings are available.
+    Facility Category Report
+    No facilities are loaded.
+    Total facilities: 0
 Result: pass. The department error names the file without the directory, which
-is a wording difference between modules and does not affect behaviour.
+is a wording difference between modules and does not affect behaviour; it is
+recorded in code_review.txt.
 
 
 Test 34. Bad records and Windows line endings.
@@ -418,13 +427,16 @@ padded Science Building and Gym. The facility file held a lowercase f004, a
 facility naming the building in different capitalization, a duplicate F005, a
 record naming an unknown building, records with three and six fields, a record
 with an empty field, the invalid ID F01, a name containing #, and blank lines.
-Input: 1, 2 with f004, 0.
+Input: 1, 2 with f004, 16, 0.
 Expected: every bad line rejected with the file, line number and reason, the
 good lines accepted, IDs normalized, and the building spelling taken from
 buildings.txt.
 Actual:
     Warning: buildings.txt line 2: duplicate building 'library'
     buildings.txt: 3 accepted, 1 rejected
+    Warning: tmpdocs/bad/buildings.txt line 2: duplicate building name 'library'.
+    tmpdocs/bad/buildings.txt: 3 accepted, 1 rejected
+    tmpdocs/bad/connections.txt: 0 accepted, 0 rejected
     Warning: facilities.txt line 3: duplicate facility ID F005 (keeping the first record)
     Warning: facilities.txt line 4: unknown building 'Unknown Hall'
     Warning: facilities.txt line 5: wrong number of fields (expected 4, found 3)
@@ -432,36 +444,44 @@ Actual:
     Warning: facilities.txt line 7: empty field
     Warning: facilities.txt line 8: invalid facility ID 'F01' (must be F plus exactly three digits)
     facilities.txt: 3 accepted, 6 rejected (hash capacity 11, entries 3, collisions 0)
-    Warning: tmpdocs/bad/buildings.txt line 2: duplicate building name 'library'.
-    tmpdocs/bad/buildings.txt: 3 accepted, 1 rejected
-    tmpdocs/bad/connections.txt: 0 accepted, 0 rejected
     departments.txt: 0 accepted, 0 rejected
     F004 | Computer Lab A | Science Building | Computer Lab
     F005 | Room 101 | Gym | Classroom
     F010 | Room #5 | Gym | Recreation
     Total facilities: 3
-    Found: Computer Lab A | Science Building | Computer Lab
+    Enter facility ID: Found: Computer Lab A | Science Building | Computer Lab
+    Facility Category Report
+    Computer Lab: 1 (33.3%)
+    Classroom: 1 (33.3%)
+    Recreation: 1 (33.3%)
+    Total facilities: 3
 Result: pass. The rejected duplicate ID did not raise the collision count,
-which shows that only accepted insertions can create a collision, and the
+which shows that only accepted insertions can create a collision; the
 building spelling Science Building came from the building file even though the
-facility line wrote science building.
+facility line wrote science building; and the report counted only the three
+accepted records, with percentages rounded to one decimal place.
 
 
 Test 35. Files that start with a UTF-8 byte order mark.
 
 I saved temporary files beginning with the three mark bytes.
-Input: 1, 0.
-Expected: the mark is ignored and the records are accepted.
+Input: 1, 16, 0.
+Expected: the facility loader ignores the mark and accepts the records.
 Actual:
     buildings.txt: 2 accepted, 0 rejected
-    facilities.txt: 1 accepted, 0 rejected (hash capacity 11, entries 1, collisions 0)
     tmpdocs/bom/buildings.txt: 2 accepted, 0 rejected
     tmpdocs/bom/connections.txt: 0 accepted, 0 rejected
+    facilities.txt: 1 accepted, 0 rejected (hash capacity 11, entries 1, collisions 0)
     departments.txt: 0 accepted, 0 rejected
     F001 | Reading Room | Library | Library
     Total facilities: 1
-Result: pass. The graph loader also reads the building file it is given, so it
-reports the same two buildings.
+    Facility Category Report
+    Library: 1 (100.0%)
+    Total facilities: 1
+Result: pass for the facility and building-name loaders. The graph loader
+does not strip the mark from its own building names, so the campus graph
+display shows it in front of Library; that is a separate module and is
+recorded as a finding for its author.
 
 
 Test 36. A collision from my own test data, and a duplicate insert.
@@ -473,17 +493,17 @@ capacity of 11 and the hash h = (h * 31 + c) % 11, F004 and F100 both land in
 bucket 6 while F009 and F010 both land in bucket 0, so five accepted records
 produce two collisions.
 
-Input: ./campus.exe testdata/collision with 1, 2 and F100, 0.
+Input: ./campus.exe testdata/collision with 1, 2 and F100, 16, 0.
 Expected: five accepted, one rejected, capacity 11, five entries, two
 collisions, the duplicate adding nothing, and F100 found even though it is
 absent from the sample data.
 Actual:
     buildings.txt: 3 accepted, 0 rejected
-    Warning: facilities.txt line 12: duplicate facility ID F004 (keeping the first record)
-    facilities.txt: 5 accepted, 1 rejected (hash capacity 11, entries 5, collisions 2)
     testdata/collision/buildings.txt: 3 accepted, 0 rejected
     Error: could not open testdata/collision/connections.txt. Treating it as empty.
     testdata/collision/connections.txt: 0 accepted, 0 rejected
+    Warning: facilities.txt line 12: duplicate facility ID F004 (keeping the first record)
+    facilities.txt: 5 accepted, 1 rejected (hash capacity 11, entries 5, collisions 2)
     Error: could not open departments.txt - treating it as empty.
     departments.txt: 0 accepted, 0 rejected
     F004 | Computer Lab A | Science Building | Computer Lab
@@ -492,7 +512,75 @@ Actual:
     F100 | Archived Room | Library | Classroom
     F010 | Research Help Desk | Library | Library
     Total facilities: 5
-    Found: Archived Room | Library | Classroom
-Result: pass. The count stayed at two after the duplicate, and the lookup of
-F100 succeeded without scanning the facility list. The two missing files are
-expected, because this test directory only provides buildings and facilities.
+    Enter facility ID: Found: Archived Room | Library | Classroom
+    Facility Category Report
+    Computer Lab: 2 (40.0%)
+    Classroom: 2 (40.0%)
+    Library: 1 (20.0%)
+    Total facilities: 5
+Result: pass. The count stayed at two after the duplicate, the lookup of F100
+succeeded without scanning the facility list, and the report grouped the
+categories of the accepted records. The two missing files are expected,
+because this test directory only provides buildings and facilities.
+
+
+Test 37. Facility category report on the sample data.
+
+Input: option 16.
+Expected: the six categories in the order they first appear, each with its
+count and percentage of the ten facilities, then the total.
+Actual:
+    Facility Category Report
+    Library: 2 (20.0%)
+    Tutoring Center: 1 (10.0%)
+    Student Services Office: 1 (10.0%)
+    Computer Lab: 2 (20.0%)
+    Classroom: 3 (30.0%)
+    Recreation: 1 (10.0%)
+    Total facilities: 10
+Result: pass. The percentages add to 100.0 and the counts add to the total.
+
+
+Test 38. Category report grouping capitalization differences.
+
+testdata/report holds three buildings and five facilities. Two of them are
+recorded as Library and library, two as Recreation and RECREATION, and one as
+Computer Lab.
+Input: ./campus.exe testdata/report, then option 16.
+Expected: three groups, using the first accepted spelling of each category,
+with counts of two, two and one out of five.
+Actual:
+    Facility Category Report
+    Library: 2 (40.0%)
+    Recreation: 2 (40.0%)
+    Computer Lab: 1 (20.0%)
+    Total facilities: 5
+Result: pass. The lowercase library and the uppercase RECREATION were folded
+into the spellings that appeared first, so no category was split in two.
+
+
+Test 39. Category report with no facilities.
+
+I pointed the program at the temporary empty data directory and chose option
+16 on its own.
+Input: 16, 0.
+Expected: a message that nothing is loaded and a total of zero, with no
+percentage computed.
+Actual:
+    Facility Category Report
+    No facilities are loaded.
+    Total facilities: 0
+Result: pass. There are no percentage lines, so the empty case never divides
+by zero.
+
+
+Test 40. Searching a name with spaces around it.
+
+Input: option 3, then two spaces, Room 101, two more spaces.
+Expected: the padding is trimmed and both records are printed.
+Actual:
+    F005 | Room 101 | Engineering Building | Classroom
+    F007 | Room 101 | Business Building | Classroom
+    2 facilities found with name: Room 101
+Result: pass. The name search trims outer whitespace as FAC-4 requires and
+still preserves the spaces inside the name.

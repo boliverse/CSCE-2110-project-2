@@ -1,0 +1,6 @@
+# FacilityID|FacilityName|BuildingName|Category
+F020|Reading Room|Library|Library
+F021|Study Room|Library|library
+F022|Fitness Center|Gym|Recreation
+F023|Weight Room|Gym|RECREATION
+F024|Lab One|Science Building|Computer Lab
