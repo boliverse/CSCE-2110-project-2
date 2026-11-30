@@ -82,15 +82,17 @@ void printMenu() {
     cout << "5. View campus graph" << endl;
     cout << "6. Display graph counts and degrees" << endl;
     cout << "7. Find reachable buildings (BFS)" << endl;
-    cout << "8. Add department" << endl;
-    cout << "9. Search department" << endl;
-    cout << "10. Display department hierarchy" << endl;
-    cout << "11. Run preorder traversal" << endl;
-    cout << "12. Run postorder traversal" << endl;
-    cout << "13. Run level-order traversal" << endl;
-    cout << "14. Display department statistics" << endl;
+    cout << "8. Find shortest path (BFS)" << endl;
+    cout << "9. Add department" << endl;
+    cout << "10. Search department" << endl;
+    cout << "11. Display department hierarchy" << endl;
+    cout << "12. Preorder traversal" << endl;
+    cout << "13. Postorder traversal" << endl;
+    cout << "14. Level-order traversal" << endl;
+    cout << "15. Department statistics" << endl;
     cout << "16. Facility category report" << endl;
-    cout << "0. Exit" << endl;
+    cout << "17. Graph connectivity report" << endl;
+    cout << "18. Exit" << endl;
     cout << "Enter choice: ";
 }
 
@@ -140,7 +142,7 @@ int main(int argc, char* argv[]) {
     departmentTree.loadFromFile(dataDir, "departments.txt");
 
     int choice = -1;
-    while (choice != 0) {
+    while (choice != 18) {
         printMenu();
         choice = readMenuChoice();
 
@@ -170,7 +172,7 @@ int main(int argc, char* argv[]) {
             cout << "Enter starting building name: ";
             getline(cin, startName);
             campusGraph.findReachable(startName);
-        } else if (choice == 8) {
+        } else if (choice == 9) {
             string name;
             string parentName;
             cout << "Enter department name: ";
@@ -185,24 +187,24 @@ int main(int argc, char* argv[]) {
                 getline(cin, parentName);
                 departmentTree.addDepartment(name, parentName);
             }
-        } else if (choice == 9) {
+        } else if (choice == 10) {
             string name;
             cout << "Enter department name to search: ";
             getline(cin, name);
             departmentTree.searchDepartment(name);
-        } else if (choice == 10) {
+        } else if (choice == 11) {
             departmentTree.displayHierarchy();
-       } else if (choice == 11) {
-            departmentTree.preorderTraversal();
         } else if (choice == 12) {
-            departmentTree.postorderTraversal();
+            departmentTree.preorderTraversal();
         } else if (choice == 13) {
-            departmentTree.levelOrderTraversal();
+            departmentTree.postorderTraversal();
         } else if (choice == 14) {
+            departmentTree.levelOrderTraversal();
+        } else if (choice == 15) {
             departmentTree.displayStatistics();
         } else if (choice == 16) {
             facilityDb.categoryReport();
-        } else if (choice == 0) {
+        } else if (choice == 18) {
             cout << "Goodbye." << endl;
         } else {
             cout << "Invalid choice. Please enter a number from the menu." << endl;
