@@ -86,6 +86,9 @@ void printMenu() {
     cout << "9. Search department" << endl;
     cout << "10. Display department hierarchy" << endl;
     cout << "11. Run preorder traversal" << endl;
+    cout << "12. Run postorder traversal" << endl;
+    cout << "13. Run level-order traversal" << endl;
+    cout << "14. Display department statistics" << endl;
     cout << "16. Facility category report" << endl;
     cout << "0. Exit" << endl;
     cout << "Enter choice: ";
@@ -189,8 +192,14 @@ int main(int argc, char* argv[]) {
             departmentTree.searchDepartment(name);
         } else if (choice == 10) {
             departmentTree.displayHierarchy();
-        } else if (choice == 11) {
+       } else if (choice == 11) {
             departmentTree.preorderTraversal();
+        } else if (choice == 12) {
+            departmentTree.postorderTraversal();
+        } else if (choice == 13) {
+            departmentTree.levelOrderTraversal();
+        } else if (choice == 14) {
+            departmentTree.displayStatistics();
         } else if (choice == 16) {
             facilityDb.categoryReport();
         } else if (choice == 0) {
