@@ -102,7 +102,7 @@ void printMenu() {
 int readMenuChoice() {
     string line;
     if (!getline(cin, line)) {
-        return 0;
+        return 18;
     }
     line = trim(line);
     if (line.empty() || line.size() > 3) {
